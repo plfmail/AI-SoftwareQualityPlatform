@@ -1,0 +1,58 @@
+val logback_version: String by project
+val koog_agents_version: String by project
+val koog_beta_version: String by project
+val dotenv_kotlin_version: String by project
+val ktor_version: String by project
+
+plugins {
+    kotlin("jvm") version "2.3.0"
+    kotlin("plugin.serialization") version "2.3.0"
+    id("io.ktor.plugin") version "3.1.3"
+}
+
+group = "io.github.plfmail"
+version = "0.0.1"
+
+application {
+    mainClass = "io.ktor.server.netty.EngineMain"
+}
+
+repositories {
+    maven { url = uri("https://maven.aliyun.com/repository/public") }
+    maven { url = uri("https://maven.aliyun.com/repository/central") }
+    mavenCentral()
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    implementation("io.ktor:ktor-server-core:3.1.3")
+    implementation("io.ktor:ktor-server-call-logging:3.1.3")
+    implementation("io.ktor:ktor-server-netty:3.1.3")
+    implementation("io.ktor:ktor-server-config-yaml:3.1.3")
+    implementation("io.ktor:ktor-server-content-negotiation:3.1.3")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.1.3")
+
+    implementation("ch.qos.logback:logback-classic:${logback_version}")
+
+    implementation("ai.koog:koog-agents:$koog_agents_version")
+    implementation("ai.koog:prompt-executor-llms-all:$koog_beta_version")
+    implementation("ai.koog:prompt-executor-google-client:$koog_beta_version")
+    implementation("ai.koog:prompt-executor-deepseek-client:$koog_beta_version")
+    implementation("ai.koog:prompt-executor-openrouter-client:$koog_beta_version")
+
+    implementation("io.github.cdimascio:dotenv-kotlin:$dotenv_kotlin_version")
+    implementation("com.auth0:java-jwt:4.5.0")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.0")
+    implementation("redis.clients:jedis:5.1.0")
+
+    testImplementation(kotlin("test"))
+    testImplementation("io.ktor:ktor-server-test-host:$ktor_version")
+    testImplementation("io.ktor:ktor-client-content-negotiation:$ktor_version")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}

@@ -1,0 +1,6 @@
+ktor:
+  application:
+    modules:
+      - server.ApplicationKt.module
+  deployment:
+    port: 3006

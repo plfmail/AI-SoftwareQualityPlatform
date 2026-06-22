@@ -1,0 +1,44 @@
+# 依赖和缓存
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+.yarn/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 文档
+*.md
+README.md
+docs/
+
+# 日志和临时文件
+logs/
+*.log
+*.tmp
+*.bak
+
+# Docker 自身
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# 环境变量
+.env
+.env.*

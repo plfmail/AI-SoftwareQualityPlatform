@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment (contains API keys)
+.env
+!.env.example
+web/.env.local
+web/.env.*.local
+
+# Node
+web/node_modules/
+web/dist/
+
+# Test output
+output/
+*.log
+
+# Docker (gitignored by upstream)

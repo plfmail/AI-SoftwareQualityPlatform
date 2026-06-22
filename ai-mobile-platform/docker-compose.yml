@@ -1,0 +1,55 @@
+services:
+  redis:
+    image: docker.m.daocloud.io/redis:7-alpine
+    container_name: ai_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - 03ai_redis_data:/data
+    networks:
+      - ai_network
+
+  mobile_tester:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
+        VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:-}
+        VITE_FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:-}
+        VITE_FIREBASE_STORAGE_BUCKET: ${VITE_FIREBASE_STORAGE_BUCKET:-}
+        VITE_FIREBASE_MESSAGING_SENDER_ID: ${VITE_FIREBASE_MESSAGING_SENDER_ID:-}
+        VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:-}
+    image: mobile-tester:latest
+    container_name: ai_mobile_tester
+    restart: unless-stopped
+    ports:
+      - "${MOBILE_TESTER_PORT:-3006}:3006"
+    environment:
+      DEEP_SEEK_KEY: ${DEEP_SEEK_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      CLAUDE_API_KEY: ${CLAUDE_API_KEY}
+      OPEN_ROUTER: ${OPEN_ROUTER}
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      ANDROID_ADB_SERVER_ADDRESS: host.docker.internal
+      ANDROID_ADB_SERVER_PORT: "5037"
+      HOME_PATH: /app/output
+      TZ: Asia/Shanghai
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./output:/app/output
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - ai_network
+
+volumes:
+  03ai_redis_data:
+    external: true
+
+networks:
+  ai_network:
+    external: true
+    name: ai_network

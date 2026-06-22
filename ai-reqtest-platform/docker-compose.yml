@@ -1,0 +1,303 @@
+services:
+  # ========================
+  # MySQL — Portal 认证数据库
+  # ========================
+  mysql:
+    image: docker.m.daocloud.io/mysql:8.0
+    container_name: lifengtest_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      TZ: Asia/Shanghai
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - ./LifengTest_Portal/database/init-auth.sql:/docker-entrypoint-initdb.d/01-auth.sql:ro
+      - mysql_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - ai_network
+
+  # ========================
+  # PostgreSQL — Django 业务数据库
+  # ========================
+  postgres:
+    image: docker.m.daocloud.io/postgres:16-alpine
+    container_name: lifengtest_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lifengtest
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      TZ: Asia/Shanghai
+    ports:
+      - "${POSTGRES_PORT:-8919}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d lifengtest"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - ai_network
+
+  # ========================
+  # Redis — 缓存 / Celery / Channels
+  # ========================
+  redis:
+    image: docker.m.daocloud.io/redis:7-alpine
+    container_name: lifengtest_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ai_network
+
+  # ========================
+  # Qdrant — 向量数据库
+  # ========================
+  qdrant:
+    image: docker.m.daocloud.io/qdrant/qdrant:latest
+    container_name: lifengtest_qdrant
+    restart: unless-stopped
+    ports:
+      - "${QDRANT_PORT:-8918}:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - ai_network
+
+  # ========================
+  # Portal — Flask 统一认证
+  # ========================
+  portal:
+    build:
+      context: ./LifengTest_Portal
+    image: lifengtest-portal:latest
+    pull_policy: missing
+    container_name: lifengtest_portal
+    restart: unless-stopped
+    environment:
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      SECRET_KEY: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-root123456}@mysql:3306/auth?charset=utf8mb4
+      TZ: Asia/Shanghai
+    ports:
+      - "${PORTAL_PORT:-5003}:5003"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ai_network
+
+  # ========================
+  # Django — LifengTest 后端
+  # ========================
+  django:
+    build:
+      context: ./LifengTest_Django
+    image: lifengtest-django:latest
+    pull_policy: missing
+    container_name: lifengtest_django
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-change-in-production}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+      DJANGO_CORS_ALLOWED_ORIGINS: ${DJANGO_CORS_ALLOWED_ORIGINS:-http://localhost}
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      DATABASE_TYPE: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: lifengtest
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      DJANGO_BASE_URL: http://django:8000
+      LIFENGTEST_API_KEY: ${LIFENGTEST_API_KEY:-lifengtest-default-mcp-key-2025}
+      WEIXIN_PLUGIN_HOST_URL: ${WEIXIN_PLUGIN_HOST_URL:-http://weixin:3001}
+      DOCX_EDITOR_BASE_URL: ${DOCX_EDITOR_BASE_URL:-http://host.docker.internal:8910}
+      AI_API_URL: ${AI_API_URL}
+      AI_API_KEY: ${AI_API_KEY}
+      AI_MODEL: ${AI_MODEL}
+      TZ: Asia/Shanghai
+    ports:
+      - "${DJANGO_PORT:-8000}:8000"
+    volumes:
+      - django_media:/app/data/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ai_network
+
+  # ========================
+  # Celery Worker
+  # ========================
+  celery-worker:
+    build:
+      context: ./LifengTest_Django
+    image: lifengtest-django:latest
+    pull_policy: missing
+    container_name: lifengtest_celery_worker
+    restart: unless-stopped
+    command: celery -A lifengtest_django worker -l info -Q celery,task_center
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-change-in-production}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      DATABASE_TYPE: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: lifengtest
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      DJANGO_BASE_URL: http://django:8000
+      AI_API_URL: ${AI_API_URL}
+      AI_API_KEY: ${AI_API_KEY}
+      AI_MODEL: ${AI_MODEL}
+      TZ: Asia/Shanghai
+    volumes:
+      - django_media:/app/data/media
+    depends_on:
+      - django
+      - redis
+    networks:
+      - ai_network
+
+  # ========================
+  # Celery Beat — 定时任务调度
+  # ========================
+  celery-beat:
+    build:
+      context: ./LifengTest_Django
+    image: lifengtest-django:latest
+    pull_policy: missing
+    container_name: lifengtest_celery_beat
+    restart: unless-stopped
+    command: celery -A lifengtest_django beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-change-in-production}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      DATABASE_TYPE: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: lifengtest
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      TZ: Asia/Shanghai
+    depends_on:
+      - django
+      - redis
+    networks:
+      - ai_network
+
+  # ========================
+  # Frontend — Vue / Nginx
+  # ========================
+  frontend:
+    build:
+      context: ./LifengTest_Vue
+      args:
+        VITE_PORTAL_LOGIN_URL: ${VITE_PORTAL_LOGIN_URL:-http://localhost:5003}
+    image: lifengtest-frontend:latest
+    pull_policy: missing
+    container_name: lifengtest_frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      - django
+    networks:
+      - ai_network
+
+  # ========================
+  # MCP — 工具服务
+  # ========================
+  mcp:
+    build:
+      context: ./LifengTest_MCP
+    image: lifengtest-mcp:latest
+    pull_policy: missing
+    container_name: lifengtest_mcp
+    restart: unless-stopped
+    environment:
+      LIFENGTEST_BACKEND_URL: http://django:8000
+      LIFENGTEST_API_KEY: ${LIFENGTEST_API_KEY:-lifengtest-default-mcp-key-2025}
+      TZ: Asia/Shanghai
+    ports:
+      - "${MCP_PORT_8006:-8006}:8006"
+      - "${MCP_PORT_8007:-8007}:8007"
+    depends_on:
+      - django
+    networks:
+      - ai_network
+
+  # ========================
+  # Weixin Plugin Host（可选）
+  # ========================
+  weixin:
+    build:
+      context: ./LifengTest_WeixinPluginHost
+    image: lifengtest-weixin:latest
+    pull_policy: missing
+    container_name: lifengtest_weixin
+    restart: unless-stopped
+    environment:
+      PORT: "3001"
+      HOST: "0.0.0.0"
+      LIFENGTEST_BACKEND_URL: http://django:8000
+      LIFENGTEST_API_KEY: ${LIFENGTEST_API_KEY:-lifengtest-default-mcp-key-2025}
+      LIFENGTEST_SHARED_DATA_DIR: /app/data
+    ports:
+      - "${WEIXIN_PORT:-8922}:3001"
+    volumes:
+      - weixin_data:/app/data
+    profiles:
+      - weixin
+    depends_on:
+      - django
+    networks:
+      - ai_network
+
+networks:
+  ai_network:
+    external: true
+    name: ai_network
+
+volumes:
+  mysql_data:
+  postgres_data:
+  redis_data:
+  qdrant_data:
+  django_media:
+  weixin_data:

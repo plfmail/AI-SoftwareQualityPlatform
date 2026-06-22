@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>LifengTest · 统一门户</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+            color: #e0e0e0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 2rem;
+        }
+        .login-card {
+            width: 100%; max-width: 440px;
+            background: rgba(255,255,255,0.06); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+            padding: 2rem 2.2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .login-card::before { content:''; display:block; height:3px; margin:-2rem -2.2rem 1.5rem; background: linear-gradient(90deg,#4facfe,#00f2fe); border-radius:20px 20px 0 0; }
+        .brand { text-align:center; margin-bottom:1.5rem; }
+        .brand h1 { font-size:1.4rem; font-weight:700; background:linear-gradient(90deg,#4facfe,#00f2fe); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .brand p { font-size:0.85rem; color:#8ecae6; margin-top:0.3rem; }
+        .input-group { margin-bottom:1rem; }
+        .input-group label { display:block; font-size:0.85rem; color:#8ecae6; margin-bottom:0.3rem; }
+        .input-group input { width:100%; padding:0.6rem 0.8rem; font-size:0.9rem; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.12); border-radius:12px; outline:none; color:#e0e0e0; transition:all 0.2s; font-family:inherit; }
+        .input-group input:focus { border-color:#4facfe; background:rgba(79,172,254,0.1); box-shadow:0 0 0 3px rgba(79,172,254,0.15); }
+        .input-group input::placeholder { color:#6b8a9e; }
+        .login-btn { width:100%; padding:0.6rem; background:linear-gradient(90deg,#4facfe,#00f2fe); border:none; border-radius:12px; font-size:0.9rem; font-weight:700; color:white; cursor:pointer; transition:all 0.25s; box-shadow:0 6px 20px rgba(79,172,254,0.35); font-family:inherit; }
+        .login-btn:hover { transform:scale(0.98); }
+        .login-btn:disabled { opacity:0.6; cursor:not-allowed; }
+        .message-area { margin-top:1rem; text-align:center; font-size:0.82rem; min-height:2rem; padding:0.5rem; border-radius:10px; background:rgba(255,255,255,0.05); color:#8ecae6; }
+        .message-area.error { background:rgba(239,68,68,0.15); color:#fca5a5; }
+        .message-area.success { background:rgba(34,197,94,0.15); color:#86efac; }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <div class="brand">
+        <h1>LifengTest 智能测试平台</h1>
+        <p>统一认证门户 · AI 驱动测试</p>
+    </div>
+    <div class="input-group">
+        <label>用户名</label>
+        <input type="text" id="username" placeholder="请输入用户名" autocomplete="username">
+    </div>
+    <div class="input-group">
+        <label>密码</label>
+        <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+    </div>
+    <button class="login-btn" id="loginBtn">登 录</button>
+    <div class="message-area" id="msgArea">默认管理员: admin / Admin@123456</div>
+</div>
+
+<script>
+(function(){
+    var usernameInp = document.getElementById('username');
+    var passwordInp = document.getElementById('password');
+    var loginBtn = document.getElementById('loginBtn');
+    var msgArea = document.getElementById('msgArea');
+
+    function showMsg(text, type) {
+        msgArea.textContent = text;
+        msgArea.className = 'message-area' + (type ? ' ' + type : '');
+    }
+
+    async function handleLogin() {
+        var u = usernameInp.value.trim();
+        var p = passwordInp.value;
+        if (!u) { showMsg('请输入用户名', 'error'); return; }
+        if (!p) { showMsg('请输入密码', 'error'); return; }
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = '登录中...';
+
+        try {
+            var res = await fetch('/api/login', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({username:u, password:p})
+            });
+            var data = await res.json();
+            if (data.success) {
+                showMsg('登录成功，正在跳转...', 'success');
+                localStorage.setItem('portal_token', data.data.token);
+                localStorage.setItem('portal_user', JSON.stringify(data.data.user));
+
+                // 跳转到 LifengTest 前端，通过 URL 参数传递 token
+                var lifengtestUrl = window.location.origin.replace(/:\d+$/, '') + ':3005';
+                var token = encodeURIComponent(data.data.token);
+                setTimeout(function() {
+                    window.location.href = lifengtestUrl + '?portal_token=' + token;
+                }, 500);
+            } else {
+                showMsg(data.message || '登录失败', 'error');
+            }
+        } catch(e) {
+            showMsg('服务连接失败', 'error');
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = '登 录';
+        }
+    }
+
+    loginBtn.addEventListener('click', handleLogin);
+    [usernameInp, passwordInp].forEach(function(el) {
+        el.addEventListener('keydown', function(e) { if (e.key==='Enter') { e.preventDefault(); handleLogin(); } });
+    });
+
+    // 检查已有 token
+    var savedToken = localStorage.getItem('portal_token');
+    if (savedToken) {
+        fetch('/api/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:savedToken}) })
+        .then(function(r){return r.json();})
+        .then(function(d){
+            if (d.success) {
+                showMsg('已登录，正在跳转...', 'success');
+                setTimeout(function() {
+                    window.location.href = (window.location.origin.replace(/:\d+$/,'') + ':3005?portal_token=' + encodeURIComponent(savedToken));
+                }, 300);
+            } else {
+                localStorage.removeItem('portal_token');
+                localStorage.removeItem('portal_user');
+            }
+        });
+    }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Java/Kotlin
+.gradle/
+build/
+target/
+.kotlin/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Env
+.env
+*.local
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Storage
+storage/
+output/
+data/logs/
+*.sqlite3

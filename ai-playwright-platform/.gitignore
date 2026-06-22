@@ -1,0 +1,51 @@
+# Environment (保护敏感配置)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Development tools
+git_link.py
+playwright-tests/
+*.pem
+*.key
+
+# Backup files
+*.backup
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+dist/
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Storage
+storage/
+*.csv
+*.jmx
+*.xml
+*.html
+!frontend/index.html
+
+# OS
+.DS_Store
+Thumbs.db

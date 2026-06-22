@@ -1,0 +1,198 @@
+services:
+  # ========================
+  # MySQL 数据库服务（共享）
+  # ========================
+  mysql:
+    image: docker.m.daocloud.io/mysql:8.0
+    container_name: ai_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      TZ: Asia/Shanghai
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - ./ai-jmeter-platform/database/schema.sql:/docker-entrypoint-initdb.d/01-jmeter-schema.sql:ro
+      - ./ai-playwright-platform/database/schema.sql:/docker-entrypoint-initdb.d/02-playwright-schema.sql:ro
+      - ./ai-platform-portal/database/init-auth.sql:/docker-entrypoint-initdb.d/03-auth.sql:ro
+      - ./ai-mobile-platform/database/schema.sql:/docker-entrypoint-initdb.d/04-mobile-schema.sql:ro
+      - ./init_triggers.sql:/docker-entrypoint-initdb.d/05-triggers.sql:ro
+      - mysql_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --skip-character-set-client-handshake
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - ai_network
+
+  # ========================
+  # JMeter - Flask 后端
+  # ========================
+  jmeter_backend:
+    build:
+      context: ./ai-jmeter-platform/backend
+    image: jmeter-ai-backend:latest
+    container_name: ai_jmeter_backend
+    restart: unless-stopped
+    environment:
+      FLASK_ENV: ${FLASK_ENV:-production}
+      DEBUG: "false"
+      SECRET_KEY: ${JMETER_SECRET_KEY:-jmeter-ai-platform-secret-key-2026}
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      MODEL: ${MODEL:-deepseek-v4-pro}
+      DB_HOST: mysql
+      DB_PORT: ${MYSQL_PORT:-3306}
+      DB_NAME: jmeter_ai_platform
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      PORTAL_URL: http://ai_portal:5003
+      JMETER_PATH: /usr/local/jmeter/bin/jmeter
+      NMAP_PATH: /usr/bin/nmap
+      STORAGE_DIR: /app/storage
+      TZ: Asia/Shanghai
+    ports:
+      - "${JMETER_BACKEND_PORT:-5000}:5000"
+    volumes:
+      - jmeter_backend_storage:/app/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ai_network
+
+  # ========================
+  # JMeter - Nginx 前端
+  # ========================
+  jmeter_frontend:
+    build:
+      context: ./ai-jmeter-platform/frontend
+      args:
+        VITE_API_BASE_URL: http://ai_jmeter_backend:5000
+    image: jmeter-ai-frontend:latest
+    container_name: ai_jmeter_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://ai_jmeter_backend:5000
+    ports:
+      - "${JMETER_FRONTEND_PORT:-3001}:3000"
+    volumes:
+      - jmeter_frontend_dist:/usr/share/nginx/html
+    depends_on:
+      - jmeter_backend
+    networks:
+      - ai_network
+
+  # ========================
+  # Playwright - Flask 后端
+  # ========================
+  playwright_backend:
+    build:
+      context: ./ai-playwright-platform/backend
+    image: playwright-ai-backend:latest
+    container_name: ai_playwright_backend
+    restart: unless-stopped
+    environment:
+      FLASK_ENV: ${FLASK_ENV:-production}
+      DEBUG: "false"
+      SECRET_KEY: ${PLAYWRIGHT_SECRET_KEY:-playwright-ai-platform-secret-key-2026}
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      MODEL: ${MODEL:-deepseek-v4-pro}
+      DB_HOST: mysql
+      DB_PORT: ${MYSQL_PORT:-3306}
+      DB_NAME: playwright_ai_platform
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      PORTAL_URL: http://ai_portal:5003
+      PLAYWRIGHT_PATH: /usr/local/bin/playwright
+      PYTEST_PATH: pytest
+      STORAGE_DIR: /app/storage
+      TZ: Asia/Shanghai
+    ports:
+      - "${PLAYWRIGHT_BACKEND_PORT:-5005}:5000"
+    volumes:
+      - playwright_backend_storage:/app/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ai_network
+
+  # ========================
+  # Playwright - Nginx 前端
+  # ========================
+  playwright_frontend:
+    build:
+      context: ./ai-playwright-platform/frontend
+      args:
+        VITE_API_BASE_URL: http://ai_playwright_backend:5000
+    image: playwright-ai-frontend:latest
+    container_name: ai_playwright_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://ai_playwright_backend:5000
+    ports:
+      - "${PLAYWRIGHT_FRONTEND_PORT:-3002}:3000"
+    volumes:
+      - playwright_frontend_dist:/usr/share/nginx/html
+    depends_on:
+      - playwright_backend
+    networks:
+      - ai_network
+
+  # ========================
+  # Portal - Flask (统一认证)
+  # ========================
+  portal:
+    build:
+      context: ./ai-platform-portal
+    image: ai-portal:latest
+    container_name: ai_portal
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      SHARED_JWT_SECRET: ${SHARED_JWT_SECRET:-ai-platform-sso-secret-2026-v1}
+      DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-root123456}@mysql:3306/auth?charset=utf8mb4
+      TZ: Asia/Shanghai
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "${PORTAL_PORT:-3003}:5003"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ai_network
+
+# ========================
+# 网络
+# ========================
+networks:
+  ai_network:
+    external: true
+    name: ai_network
+
+# ========================
+# 持久化卷
+# ========================
+volumes:
+  mysql_data:
+    driver: local
+  jmeter_backend_storage:
+    driver: local
+  jmeter_frontend_dist:
+    driver: local
+  playwright_backend_storage:
+    driver: local
+  playwright_frontend_dist:
+    driver: local

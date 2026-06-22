@@ -1,0 +1,10 @@
+node_modules/
+.gradle/
+build/
+web/node_modules/
+web/dist/
+.git/
+.env
+*.log
+.idea/
+*.iml

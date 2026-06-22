@@ -1,0 +1,107 @@
+[
+  {
+    "name": "单接口脚本生成",
+    "category": "jmeter_single",
+    "description": "JMeter 单接口 5 步标准模板",
+    "content": "请严格按照以下 5 个标准步骤，为我生成一个 JMeter 5.6.3 版本的完整测试计划 XML 脚本。\n\n## 需求描述\n{requirement}\n\n## 必须遵循的 5 个标准步骤\n### 步骤 1：创建测试计划 (Test Plan)\n### 步骤 2：配置线程组 (Thread Group)\n### 步骤 3：添加取样器 (Sampler)\n### 步骤 4：设置断言 (Assertion)\n### 步骤 5：添加监听器 (Listener)\n\n## 输出要求\n只返回 XML 内容，不要包含任何 markdown 代码块标记",
+    "is_default": true
+  },
+  {
+    "name": "多接口脚本生成",
+    "category": "jmeter_multi",
+    "description": "JMeter 多接口链路测试模板（含变量提取）",
+    "content": "请严格按照以下 5 个标准步骤，为我生成一个 JMeter 5.6.3 版本的多接口性能测试计划 XML 脚本。\n\n## 需求描述\n{requirement}\n\n## 必须遵循的 5 个标准步骤\n### 步骤 1：创建测试计划 (Test Plan)\n### 步骤 2：配置线程组 (Thread Group)\n### 步骤 3：添加取样器组 (Sampler Group) — 多个取样器用 Transaction Controller 分组\n### 步骤 3.5：配置变量提取器（JSON Post Processor / 正则提取器）用于接口间数据传递\n### 步骤 4：为每个取样器添加断言\n### 步骤 5：添加监听器 (Listener)\n\n## 多接口场景额外要求\n有依赖关系的接口之间必须配置变量提取器，有状态场景必须添加 HTTP Cookie Manager\n\n只返回 XML 内容",
+    "is_default": true
+  },
+  {
+    "name": "pytest NSE 脚本生成",
+    "category": "pytest",
+    "description": "Pytest 自动化测试脚本生成模板",
+    "content": "请根据以下测试需求，生成一个完整的 Pytest 自动化测试脚本。\n\n## 测试需求\n{requirement}\n\n## 脚本要求\n1. 使用 pytest 框架\n2. 包含必要的 import\n3. 包含断言\n4. 使用 fixture 管理测试数据\n\n直接输出 Python 代码",
+    "is_default": true
+  },
+  {
+    "name": "PL-01 基础页面集成测试",
+    "category": "playwright",
+    "description": "PL-01 基础页面集成测试",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "PL-02 Page Object 模式",
+    "category": "playwright",
+    "description": "PL-02 Page Object 模式",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "PL-03 多浏览器并行执行",
+    "category": "playwright",
+    "description": "PL-03 多浏览器并行执行",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "PL-04 Trace Viewer 分析失败原因",
+    "category": "playwright",
+    "description": "PL-04 Trace Viewer 分析失败原因",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "PL-05 可视化对比测试（视觉回归）",
+    "category": "playwright",
+    "description": "PL-05 可视化对比测试（视觉回归）",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "P-01 单元测试函数",
+    "category": "pytest",
+    "description": "P-01 单元测试函数",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "P-02 参数化类场景组织",
+    "category": "pytest",
+    "description": "P-02 参数化类场景组织",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "P-03 Fixture 和 conftest.py 管理",
+    "category": "pytest",
+    "description": "P-03 Fixture 和 conftest.py 管理",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "P-04 数据驱动测试",
+    "category": "pytest",
+    "description": "P-04 数据驱动测试",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "P-05 Mock 和 Patch",
+    "category": "pytest",
+    "description": "P-05 Mock 和 Patch",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "P-06 异步测试",
+    "category": "pytest",
+    "description": "P-06 异步测试",
+    "content": "",
+    "is_default": false
+  },
+  {
+    "name": "P-07 REST API 端到端测试框架",
+    "category": "pytest",
+    "description": "P-07 REST API 端到端测试框架",
+    "content": "",
+    "is_default": false
+  }
+]

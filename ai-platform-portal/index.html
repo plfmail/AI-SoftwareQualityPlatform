@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title data-i18n-title="portal.title">AI 软件质量平台 · 统一门户</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* ===== 顶部导航 ===== */
+        .top-nav {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            z-index: 100;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            text-align: center;
+            padding: 20px 0 14px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .top-nav .nav-title { font-size: 1.3em; color: #4facfe; font-weight: bold; }
+        .top-nav .nav-links { margin-top: 10px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .top-nav .nav-links a {
+            color: #8ecae6; text-decoration: none; font-size: 0.82em;
+            padding: 5px 14px; border-radius: 14px;
+            border: 1px solid rgba(79, 172, 254, 0.25);
+            transition: all 0.2s;
+        }
+        .top-nav .nav-links a:hover, .top-nav .nav-links a.active {
+            background: rgba(79, 172, 254, 0.15);
+            border-color: #4facfe; color: #4facfe;
+        }
+        .top-nav .nav-links .lang-toggle {
+            font-weight: 700; font-size: 0.78em; letter-spacing: 0.5px;
+            color: #f5a8fc; border-color: rgba(245, 168, 252, 0.35);
+        }
+        .top-nav .nav-links .lang-toggle:hover {
+            background: rgba(245, 168, 252, 0.15);
+            border-color: #f5a8fc; color: #f5a8fc;
+        }
+
+        /* ===== 主内容区 ===== */
+        .main-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 60px;
+            width: 100%;
+        }
+
+        /* ===== 静态文字区（居中，每行一句） ===== */
+        .static-wrap {
+            width: 66.666%;
+            margin: 0 auto 28px auto;
+            text-align: center;
+        }
+        .static-wrap p {
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        .static-wrap p:last-child { margin-bottom: 0; }
+        .static-wrap .highlight { color: #4facfe; font-weight: 700; }
+        .static-wrap .pink { color: #f5a8fc; font-weight: 700; }
+
+        /* ===== 登录卡片（独立居中） ===== */
+        .login-card-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 560px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 0.2rem 2.4rem 0.2rem !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4facfe, #f093fb, #f5576c);
+        }
+        .login-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.5);
+            border-color: rgba(79, 172, 254, 0.35);
+        }
+        .login-card.hidden { display: none; }
+
+        .brand { text-align: center; margin-bottom: 0.4rem; }
+        .brand h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #4facfe, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.3px;
+        }
+        .brand p { font-size: 0.85rem; color: #8ecae6; margin-top: 0.3rem; }
+
+        /* ===== 输入框 ===== */
+        .input-group { margin-bottom: 0.3rem; }
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #8ecae6;
+            margin-bottom: 0.2rem;
+            letter-spacing: 0.3px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.2s;
+            color: #e0e0e0;
+            font-weight: 500;
+            font-family: inherit;
+        }
+        .input-group input::placeholder { color: #6b8a9e; }
+        .input-group input:focus {
+            border-color: #4facfe;
+            background: rgba(79, 172, 254, 0.1);
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.15);
+        }
+
+        /* ===== 复选框行 ===== */
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0.3rem 0 0.9rem;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+        .remember-box {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .remember-box input { width: 1.1rem; height: 1.1rem; cursor: pointer; accent-color: #4facfe; }
+        .remember-box span { font-size: 0.88rem; font-weight: 500; color: #8ecae6; }
+        .clear-btn {
+            background: none; border: none; font-size: 0.75rem;
+            color: #6b8a9e; cursor: pointer; transition: all 0.2s;
+            font-weight: 500; padding: 0.2rem 0.6rem;
+            border-radius: 2rem; font-family: inherit;
+        }
+        .clear-btn:hover { color: #fca5a5; background: rgba(252, 165, 165, 0.1); }
+
+        /* ===== 登录按钮 ===== */
+        .login-btn {
+            width: 100%;
+            padding: 0.5rem;
+            background: linear-gradient(90deg, #4facfe, #f093fb);
+            border: none; border-radius: 12px;
+            font-size: 0.85rem; font-weight: 700; color: white;
+            cursor: pointer; transition: all 0.25s;
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.35);
+            letter-spacing: 0.5px;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            font-family: inherit;
+        }
+        .login-btn:hover { transform: scale(0.98); box-shadow: 0 8px 28px rgba(79, 172, 254, 0.5); }
+        .login-btn:active { transform: scale(0.96); }
+        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* ===== 提示区 ===== */
+        .message-area {
+            margin-top: 0.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            min-height: 2.8rem;
+            padding: 0.25rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #8ecae6;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .message-area.success { background: rgba(34, 197, 94, 0.15); color: #86efac; border-color: rgba(34, 197, 94, 0.25); }
+        .message-area.error   { background: rgba(239, 68, 68, 0.15);  color: #fca5a5; border-color: rgba(239, 68, 68, 0.25); }
+        .message-area.warning { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
+
+        /* ===== 安全提示 ===== */
+        .security-note {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: #4b6080;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 0.8rem;
+            line-height: 1.4;
+        }
+
+        /* ===== 服务选择面板 ===== */
+        .service-panel {
+            max-width: 760px;
+            width: 100%;
+            text-align: center;
+            display: none;
+            padding-top: 80px;
+        }
+        .service-panel.active { display: block; }
+
+        .service-panel .page-header { margin-bottom: 3rem; }
+        .service-panel .page-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #4facfe, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .service-panel .page-sub { color: #8ecae6; font-size: 1rem; margin-top: 8px; }
+        .service-panel .user-bar { color: rgba(255, 255, 255, 0.85); font-size: 0.9rem; margin-bottom: 2.5rem; }
+        .service-panel .user-bar strong { color: #4facfe; }
+        .service-panel .logout-link { color: rgba(255, 255, 255, 0.45); cursor: pointer; margin-left: 14px; font-size: 0.8rem; transition: color 0.2s; }
+        .service-panel .logout-link:hover { color: #fca5a5; }
+
+        /* ===== 服务卡片 ===== */
+        .cards { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem; }
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 40px 32px 36px;
+            width: 320px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.3s, transform 0.25s, box-shadow 0.3s;
+            cursor: pointer; text-decoration: none; color: inherit;
+            display: block; position: relative; overflow: hidden;
+            flex: 1;
+            max-width: 340px;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px; opacity: 0; transition: opacity 0.3s;
+        }
+        .card.jmeter::before { background: linear-gradient(90deg, #4facfe, #f093fb); }
+        .card.playwright::before { background: linear-gradient(90deg, #22c55e, #86efac); }
+        .card.lifengtest::before { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+        .card:hover::before { opacity: 1; }
+        .card:hover { border-color: #4facfe; transform: translateY(-6px); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45); }
+        .card.playwright:hover { border-color: #22c55e; }
+        .card.lifengtest:hover { border-color: #f59e0b; }
+        .card.mobile::before { background: linear-gradient(90deg, #f59e0b, #a855f7); }
+        .card.mobile:hover { border-color: #a855f7; }
+        .card-icon { font-size: 48px; margin-bottom: 18px; display: block; }
+        .card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #e0e0e0; font-weight: 600; }
+        .card p { color: #6b8a9e; font-size: 0.82rem; line-height: 1.7; }
+
+        /* ===== 特性区块 ===== */
+        .features {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin: 3rem auto 0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 700px;
+            text-align: center;
+        }
+        .features p { color: #cbd5e1; font-size: 1.15rem; font-weight: 500; line-height: 1.7; }
+        .features .pink { color: #f5a8fc; font-weight: 700; }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            text-align: center;
+            padding: 2.5rem 1rem 1rem;
+            color: #4b6080;
+            font-size: 0.82em;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin-top: 3rem;
+        }
+        .footer a { color: #4facfe; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 640px) {
+            .static-wrap { width: 90%; }
+            .login-card { padding: 0.8rem 1.4rem 0.8rem !important; max-width: 340px; }
+            .cards { flex-direction: column; align-items: center; }
+            .card { width: 100%; max-width: 340px; }
+            .service-panel .page-title { font-size: 1.6rem; }
+            .top-nav .nav-links a { font-size: 0.72em; padding: 4px 10px; }
+        }
+    </style>
+    <script src="https://cdn.bootcdn.net/ajax/libs/i18next/21.10.0/i18next.min.js"></script>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<div class="top-nav">
+    <div class="nav-title" data-i18n-html="portal.brand">🚀 AI 软件质量平台</div>
+    <div class="nav-links">
+        <a href="#" class="active" data-i18n="portal.navHome">🏠 首页</a>
+        <a href="#" class="lang-toggle" id="langToggle" title="Switch to English">EN</a>
+    </div>
+</div>
+
+<!-- ===== 主内容 ===== -->
+<div class="main-wrap" id="mainWrap">
+
+    <!-- 静态文字（每行一句，居中） -->
+    <div class="static-wrap">
+        <p data-i18n-html="portal.staticLine1">🚀 <span class="highlight">国内首个</span>创新组合测试方案 + 多模型 AI 驱动 + 自愈生成 + 自学习 Prompt 的一体化质量工程平台</p>
+        <p data-i18n-html="portal.staticLine2">⚡ 让测试人员从<span class="pink">脚本编写</span>中解放出来，聚焦业务场景设计</p>
+    </div>
+
+    <!-- 登录卡片（独立居中） -->
+    <div class="login-card-wrap">
+    <div class="login-card" id="loginPanel">
+        <div class="brand">
+            <h1 data-i18n-html="portal.brand">🚀 AI 软件质量平台</h1>
+            <p data-i18n="portal.loginSubtitle">统一认证门户 · 请登录</p>
+        </div>
+        <div class="input-group">
+            <label data-i18n="portal.username">用户名</label>
+            <input type="text" id="username" data-i18n-placeholder="portal.usernamePlaceholder" placeholder="请输入用户名" autocomplete="username">
+        </div>
+        <div class="input-group">
+            <label data-i18n="portal.password">密码</label>
+            <input type="password" id="password" data-i18n-placeholder="portal.passwordPlaceholder" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+        <div class="checkbox-row">
+            <label class="remember-box">
+                <input type="checkbox" id="saveCredCheckbox">
+                <span data-i18n="portal.saveCredentials">保存用户名和密码</span>
+            </label>
+            <button type="button" class="clear-btn" id="clearStorageBtn" data-i18n="portal.clearSaved">清除已保存</button>
+        </div>
+        <button class="login-btn" id="loginBtn" data-i18n-html="portal.loginButton"><span>✨</span> 登 录</button>
+        <div class="message-area" id="msgArea" data-i18n="portal.defaultMsg">⚡ 登录后进入服务选择页</div>
+        <div class="security-note" data-i18n="portal.securityNote">🔐 统一认证 · JMeter + Playwright + lifengtest 三平台</div>
+    </div>
+    </div>
+
+</div>
+
+<!-- ===== 服务选择面板 ===== -->
+<div class="service-panel" id="servicePanel">
+    <div class="page-header">
+        <div class="page-title" data-i18n-html="portal.brand">🚀 AI 软件质量平台</div>
+        <div class="page-sub" data-i18n="portal.serviceSubtitle">请选择要进入的服务模块</div>
+        <div class="user-bar">
+            <span data-i18n="portal.currentUser">当前用户：</span><strong id="currentUser"></strong>
+            <span class="logout-link" id="logoutBtn" data-i18n="portal.logout">退出登录</span>
+        </div>
+    </div>
+    <div class="features">
+        <p><span class="pink" data-i18n="portal.featuresHighlight">一个链接，承包所有测试</span>——<span data-i18n="portal.featuresDesc">接口、性能、安全、UI，一键智能检测，专业报告+缺陷定位+代码修改建议打包带走，让团队从重复劳动中解放，专注创造业务价值。</span></p>
+    </div>
+    <div class="cards">
+        <a class="card jmeter" id="jmeterLink" href="http://127.0.0.1:3001">
+            <span class="card-icon">⚡</span>
+            <h2 data-i18n="portal.cardJmeterTitle">接口、性能和安全测试</h2>
+            <p data-i18n="portal.cardJmeterDesc">接口测试 · 性能测试 · 安全测试</p>
+        </a>
+        <a class="card playwright" id="playwrightLink" href="http://127.0.0.1:3002">
+            <span class="card-icon">🎭</span>
+            <h2 data-i18n="portal.cardPlaywrightTitle">单元和UI测试</h2>
+            <p data-i18n="portal.cardPlaywrightDesc">单元测试 · UI 自动化 · 端到端测试</p>
+        </a>
+        <a class="card lifengtest" id="lfLink" href="http://127.0.0.1:3005">
+            <span class="card-icon">🛡️</span>
+            <h2 data-i18n="portal.cardLfTitle">lifengtest</h2>
+            <p data-i18n="portal.cardLfDesc">项目管理 · 用例生成 · 需求评审 · API/UI自动化</p>
+        </a>
+        <a class="card mobile" id="mobileLink" href="http://127.0.0.1:3006">
+            <span class="card-icon">📱</span>
+            <h2 data-i18n="portal.cardMobileTitle">移动端测试</h2>
+            <p data-i18n="portal.cardMobileDesc">AI 驱动移动端 UI 自动化测试</p>
+        </a>
+    </div>
+    <div class="footer">
+        <span data-i18n="portal.footerPoweredBy">Powered by</span> <a href="https://www.docker.com/" target="_blank">Docker</a> ·
+        <a href="https://www.jenkins.io/" target="_blank">Jenkins</a> ·
+        <a href="https://www.sonarsource.com/products/sonarqube/" target="_blank">SonarQube</a> ·
+        <a href="https://www.playwright.dev/" target="_blank">Playwright</a>
+    </div>
+</div>
+
+<script>
+/* ===== i18n 初始化 ===== */
+(function() {
+    var SUPPORTED = ['zh', 'en'];
+    var DEFAULT_LANG = 'zh';
+    var LANG_KEY = 'portal_lang';
+
+    function detectLang() {
+        var saved = localStorage.getItem(LANG_KEY);
+        if (saved && SUPPORTED.indexOf(saved) !== -1) return saved;
+        var browser = (navigator.language || navigator.userLanguage || '').split('-')[0];
+        return SUPPORTED.indexOf(browser) !== -1 ? browser : DEFAULT_LANG;
+    }
+
+    function updateDOM() {
+        // data-i18n → textContent
+        document.querySelectorAll('[data-i18n]').forEach(function(el) {
+            var key = el.getAttribute('data-i18n');
+            if (key) el.textContent = i18next.t(key);
+        });
+        // data-i18n-html → innerHTML
+        document.querySelectorAll('[data-i18n-html]').forEach(function(el) {
+            var key = el.getAttribute('data-i18n-html');
+            if (key) el.innerHTML = i18next.t(key);
+        });
+        // data-i18n-placeholder → placeholder
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+            var key = el.getAttribute('data-i18n-placeholder');
+            if (key) el.setAttribute('placeholder', i18next.t(key));
+        });
+        // data-i18n-title → title
+        document.querySelectorAll('[data-i18n-title]').forEach(function(el) {
+            var key = el.getAttribute('data-i18n-title');
+            if (key) el.setAttribute('title', i18next.t(key));
+        });
+    }
+
+    function setLang(lang) {
+        i18next.changeLanguage(lang, function() {
+            updateDOM();
+            document.getElementById('htmlRoot').setAttribute('lang', lang === 'en' ? 'en-US' : 'zh-CN');
+            var toggle = document.getElementById('langToggle');
+            if (toggle) {
+                toggle.textContent = lang === 'en' ? i18next.t('portal.langToggleZh') : i18next.t('portal.langToggleEn');
+                toggle.title = lang === 'en' ? i18next.t('portal.langToggleTitleZh') : i18next.t('portal.langToggleTitleEn');
+            }
+            localStorage.setItem(LANG_KEY, lang);
+        });
+    }
+
+    function initI18n(resources, initialLang) {
+        i18next.init({
+            lng: initialLang,
+            fallbackLng: DEFAULT_LANG,
+            resources: resources,
+            interpolation: { escapeValue: false }
+        }, function() {
+            updateDOM();
+            document.getElementById('htmlRoot').setAttribute('lang', initialLang === 'en' ? 'en-US' : 'zh-CN');
+            var toggle = document.getElementById('langToggle');
+            if (toggle) {
+                toggle.textContent = initialLang === 'en' ? i18next.t('portal.langToggleZh') : i18next.t('portal.langToggleEn');
+                toggle.title = initialLang === 'en' ? i18next.t('portal.langToggleTitleZh') : i18next.t('portal.langToggleTitleEn');
+            }
+        });
+    }
+
+    var currentLang = detectLang();
+
+    // 尝试 fetch 翻译文件，失败则用内联默认
+    function loadTranslations(cb) {
+        var loaded = {};
+        var pending = 2;
+        function checkDone() {
+            pending--;
+            if (pending === 0) cb(loaded);
+        }
+        ['zh', 'en'].forEach(function(lang) {
+            fetch('src/i18n/' + lang + '.json')
+                .then(function(r) { return r.json(); })
+                .then(function(data) { loaded[lang] = { translation: data }; checkDone(); })
+                .catch(function() { checkDone(); });
+        });
+    }
+
+    // 内联默认翻译（兜底）
+    var fallbackZh = {"portal":{"title":"AI 软件质量平台 · 统一门户","brand":"🚀 AI 软件质量平台","navHome":"🏠 首页","staticLine1":"🚀 <span class=\"highlight\">国内首个</span>创新组合测试方案 + 多模型 AI 驱动 + 自愈生成 + 自学习 Prompt 的一体化质量工程平台","staticLine2":"⚡ 让测试人员从<span class=\"pink\">脚本编写</span>中解放出来，聚焦业务场景设计","loginSubtitle":"统一认证门户 · 请登录","username":"用户名","usernamePlaceholder":"请输入用户名","password":"密码","passwordPlaceholder":"请输入密码","saveCredentials":"保存用户名和密码","clearSaved":"清除已保存","loginButton":"<span>✨</span> 登 录","loggingIn":"<span>⏳</span> 验证中...","defaultMsg":"⚡ 登录后进入服务选择页","securityNote":"🔐 统一认证 · JMeter + Playwright + lifengtest 三平台","serviceSubtitle":"请选择要进入的服务模块","currentUser":"当前用户：","logout":"退出登录","featuresHighlight":"一个链接，承包所有测试","featuresDesc":"接口、性能、安全、UI，一键智能检测，专业报告+缺陷定位+代码修改建议打包带走，让团队从重复劳动中解放，专注创造业务价值。","cardJmeterTitle":"接口、性能和安全测试","cardJmeterDesc":"接口测试 · 性能测试 · 安全测试","cardPlaywrightTitle":"单元和UI测试","cardPlaywrightDesc":"单元测试 · UI 自动化 · 端到端测试","cardLfTitle":"AI测试管理中心","cardLfDesc":"项目管理 · 用例生成 · 需求评审 · API/UI自动化","cardMobileTitle":"移动端测试","cardMobileDesc":"AI 驱动移动端 UI 自动化测试","footerPoweredBy":"Powered by","msgCredentialsCleared":"已清除保存的用户名和密码","msgUsernameRequired":"用户名不能为空","msgPasswordRequired":"密码不能为空","msgLoginSuccess":"登录成功，欢迎回来！","msgLoginFailed":"用户名或密码错误","msgConnectionFailed":"服务连接失败，请稍后重试","msgLoggedOut":"已退出登录"}};
+    var fallbackEn = {"portal":{"title":"AI Software Quality Platform · Unified Portal","brand":"🚀 AI Software Quality Platform","navHome":"🏠 Home","staticLine1":"🚀 <span class=\"highlight\">China's First</span> innovative combined testing solution — multi-model AI-driven, self-healing generation, and self-learning Prompt integrated quality engineering platform","staticLine2":"⚡ Free testers from <span class=\"pink\">script writing</span> and focus on business scenario design","loginSubtitle":"Unified Authentication Portal · Please Login","username":"Username","usernamePlaceholder":"Enter username","password":"Password","passwordPlaceholder":"Enter password","saveCredentials":"Save username and password","clearSaved":"Clear Saved","loginButton":"<span>✨</span> Login","loggingIn":"<span>⏳</span> Verifying...","defaultMsg":"⚡ Login to access the service selection page","securityNote":"🔐 Unified Auth · JMeter + Playwright + lifengtest Triple Platform","serviceSubtitle":"Please select a service module","currentUser":"Current User: ","logout":"Logout","featuresHighlight":"One Link, All Testing Covered","featuresDesc":"API, Performance, Security, UI — one-click intelligent testing. Professional reports, defect locating, and code fix suggestions all in one package. Free your team from repetitive work and focus on creating business value.","cardJmeterTitle":"API, Performance & Security Testing","cardJmeterDesc":"API Testing · Performance Testing · Security Testing","cardPlaywrightTitle":"Unit & UI Testing","cardPlaywrightDesc":"Unit Testing · UI Automation · End-to-End Testing","cardLfTitle":"AI测试管理中心","cardLfDesc":"Penetration Testing · Vulnerability Discovery · Security Audit","cardMobileTitle":"Mobile Testing","cardMobileDesc":"AI-driven mobile UI automation testing","footerPoweredBy":"Powered by","msgCredentialsCleared":"Saved credentials have been cleared","msgUsernameRequired":"Username cannot be empty","msgPasswordRequired":"Password cannot be empty","msgLoginSuccess":"Login successful, welcome back!","msgLoginFailed":"Invalid username or password","msgConnectionFailed":"Service connection failed, please try again later","msgLoggedOut":"Logged out"}};
+
+    loadTranslations(function(resources) {
+        if (!resources.zh) resources.zh = { translation: fallbackZh };
+        if (!resources.en) resources.en = { translation: fallbackEn };
+        initI18n(resources, currentLang);
+
+        // 语言切换事件
+        document.getElementById('langToggle').addEventListener('click', function(e) {
+            e.preventDefault();
+            var next = i18next.language === 'zh' ? 'en' : 'zh';
+            setLang(next);
+        });
+
+        // 启动应用主逻辑
+        startApp();
+    });
+})();
+
+/* ===== 应用主逻辑 ===== */
+function startApp() {
+(function() {
+    var usernameInput = document.getElementById('username');
+    var passwordInput = document.getElementById('password');
+    var saveCheckbox = document.getElementById('saveCredCheckbox');
+    var loginBtn = document.getElementById('loginBtn');
+    var clearStorageBtn = document.getElementById('clearStorageBtn');
+    var msgArea = document.getElementById('msgArea');
+    var mainWrap = document.getElementById('mainWrap');
+    var loginPanel = document.getElementById('loginPanel');
+    var servicePanel = document.getElementById('servicePanel');
+    var logoutBtn = document.getElementById('logoutBtn');
+    var currentUser = document.getElementById('currentUser');
+
+    var STORAGE_KEY = 'portal_saved_creds';
+    var TOKEN_KEY = 'portal_token';
+    var USER_KEY = 'portal_user';
+
+    function showMessage(text, type) {
+        msgArea.innerText = text;
+        msgArea.className = 'message-area';
+        if (type === 'success') msgArea.classList.add('success');
+        else if (type === 'error') msgArea.classList.add('error');
+        else if (type === 'warning') msgArea.classList.add('warning');
+    }
+
+    function encodePassword(plainPassword) {
+        try {
+            var uriEncoded = encodeURIComponent(plainPassword);
+            return btoa(uriEncoded);
+        } catch (e) { return ''; }
+    }
+
+    function decodePassword(encodedPassword) {
+        try {
+            var uriEncoded = atob(encodedPassword);
+            return decodeURIComponent(uriEncoded);
+        } catch (e) { return ''; }
+    }
+
+    function saveCredentials(username, password) {
+        if (!username || !password) return false;
+        var encodedPwd = encodePassword(password);
+        if (!encodedPwd) return false;
+        var credData = { username: username, passwordEnc: encodedPwd, version: '1.0' };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(credData));
+        return true;
+    }
+
+    function clearSavedCredentials() {
+        localStorage.removeItem(STORAGE_KEY);
+        saveCheckbox.checked = false;
+        showMessage(i18next.t('portal.msgCredentialsCleared'), 'success');
+    }
+
+    function loadAndFillCredentials() {
+        var stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) { saveCheckbox.checked = false; return false; }
+        try {
+            var cred = JSON.parse(stored);
+            if (cred && cred.username && cred.passwordEnc) {
+                var decodedPassword = decodePassword(cred.passwordEnc);
+                if (decodedPassword && cred.username) {
+                    usernameInput.value = cred.username;
+                    passwordInput.value = decodedPassword;
+                    saveCheckbox.checked = true;
+                    return true;
+                }
+            }
+            localStorage.removeItem(STORAGE_KEY);
+        } catch (err) { localStorage.removeItem(STORAGE_KEY); }
+        saveCheckbox.checked = false;
+        return false;
+    }
+
+    var portalToken = '';
+
+    function showServices(username) {
+        mainWrap.style.display = 'none';
+        servicePanel.classList.add('active');
+        currentUser.textContent = username;
+        var baseOrigin = window.location.origin.replace(/:\d+$/, '');
+        var jmLink = document.getElementById('jmeterLink');
+        var pwLink = document.getElementById('playwrightLink');
+        if (jmLink) jmLink.href = baseOrigin + ':3001?token=' + encodeURIComponent(portalToken) + '&user=' + encodeURIComponent(username);
+        if (pwLink) pwLink.href = baseOrigin + ':3002?token=' + encodeURIComponent(portalToken) + '&user=' + encodeURIComponent(username);
+        var lfLink = document.getElementById('lfLink');
+        if (lfLink) lfLink.href = baseOrigin + ':3005?token=' + encodeURIComponent(portalToken) + '&user=' + encodeURIComponent(username);
+        var mbLink = document.getElementById('mobileLink');
+        if (mbLink) mbLink.href = baseOrigin + ':3006?token=' + encodeURIComponent(portalToken) + '&user=' + encodeURIComponent(username);
+    }
+
+    function showLogin() {
+        mainWrap.style.display = '';
+        servicePanel.classList.remove('active');
+    }
+
+    async function handleLogin() {
+        var username = usernameInput.value.trim();
+        var password = passwordInput.value;
+        if (!username) { showMessage(i18next.t('portal.msgUsernameRequired'), 'error'); return; }
+        if (!password) { showMessage(i18next.t('portal.msgPasswordRequired'), 'error'); return; }
+
+        loginBtn.innerHTML = i18next.t('portal.loggingIn');
+        loginBtn.disabled = true;
+
+        try {
+            var res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password })
+            });
+            var data = await res.json();
+            if (data.success) {
+                if (saveCheckbox.checked) saveCredentials(username, password);
+                else clearSavedCredentials();
+                localStorage.setItem(TOKEN_KEY, data.data.token);
+                localStorage.setItem(USER_KEY, username);
+                portalToken = data.data.token;
+                showMessage(i18next.t('portal.msgLoginSuccess'), 'success');
+                setTimeout(function() { showServices(username); }, 500);
+            } else {
+                showMessage(data.message || i18next.t('portal.msgLoginFailed'), 'error');
+            }
+        } catch (e) {
+            showMessage(i18next.t('portal.msgConnectionFailed'), 'error');
+        } finally {
+            loginBtn.innerHTML = i18next.t('portal.loginButton');
+            loginBtn.disabled = false;
+        }
+    }
+
+    function handleLogout() {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        portalToken = '';
+        showLogin();
+        usernameInput.value = '';
+        passwordInput.value = '';
+        showMessage(i18next.t('portal.msgLoggedOut'), 'info');
+    }
+
+    function initPage() {
+        loadAndFillCredentials();
+        var token = localStorage.getItem(TOKEN_KEY);
+        var user = localStorage.getItem(USER_KEY);
+        if (token && user) {
+            fetch('/api/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: token })
+            }).then(function(r) { return r.json(); }).then(function(d) {
+                if (d.success) { portalToken = token; showServices(user); }
+                else { showLogin(); }
+            }).catch(function() { showLogin(); });
+        }
+    }
+
+    function bindEvents() {
+        loginBtn.addEventListener('click', handleLogin);
+        clearStorageBtn.addEventListener('click', clearSavedCredentials);
+        logoutBtn.addEventListener('click', handleLogout);
+        [usernameInput, passwordInput].forEach(function(el) {
+            el.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); handleLogin(); } });
+        });
+    }
+
+    initPage();
+    bindEvents();
+})();
+}
+</script>
+</body>
+</html>

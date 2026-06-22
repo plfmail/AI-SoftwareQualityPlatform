@@ -1,0 +1,121 @@
+services:
+  # ========================
+  # MySQL 数据库服务
+  # ========================
+  ai_mysql:
+    image: docker.m.daocloud.io/mysql:8.0
+    container_name: ai_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-jmeter_ai_platform}
+      MYSQL_USER: ${MYSQL_USER:-jmeter_ai}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-jmeter_ai123}
+      TZ: Asia/Shanghai
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      # 初始化脚本（首次启动建库建表）
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      # 持久化 MySQL 数据
+      - ai_mysql_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --skip-character-set-client-handshake
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - ai_network
+
+  # ========================
+  # Flask 后端服务
+  # ========================
+  backend:
+    build:
+      context: ./backend
+    image: jmeter-ai-backend:latest
+    container_name: ai_jmeter_backend
+    restart: unless-stopped
+    environment:
+      # Flask
+      FLASK_ENV: ${FLASK_ENV:-production}
+      DEBUG: "false"
+      SECRET_KEY: ${SECRET_KEY:-jmeter-ai-platform-secret-key-2026}
+
+      # AI 配置
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      MODEL: ${MODEL:-deepseek-v4-pro}
+
+      # 数据库配置（连接 Docker 内部 MySQL）
+      DB_HOST: ai_mysql
+      DB_PORT: ${MYSQL_PORT:-3306}
+      DB_NAME: ${MYSQL_DATABASE:-jmeter_ai_platform}
+      DB_USER: ${MYSQL_USER:-jmeter_ai}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-jmeter_ai123}
+
+      # JMeter 配置（容器内路径）
+      JMETER_PATH: /usr/local/jmeter/bin/jmeter
+
+      # Nmap 配置（容器内路径）
+      NMAP_PATH: /usr/bin/nmap
+
+      # 存储路径
+      STORAGE_DIR: /app/storage
+
+      # 时区
+      TZ: Asia/Shanghai
+    ports:
+      - "${BACKEND_PORT:-5000}:5000"
+    volumes:
+      # 持久化 storage 目录（脚本、报告、日志）
+      - backend_storage:/app/storage
+    depends_on:
+      ai_mysql:
+        condition: service_healthy
+    networks:
+      - ai_network
+
+  # ========================
+  # Nginx 前端服务
+  # ========================
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://ai_jmeter_backend:5000
+    image: jmeter-ai-frontend:latest
+    container_name: ai_jmeter_frontend
+    restart: unless-stopped
+    environment:
+      # Vite 构建时注入的后端地址
+      VITE_API_BASE_URL: http://ai_jmeter_backend:5000
+    ports:
+      - "3001:3000"
+    depends_on:
+      - backend
+    networks:
+      - ai_network
+
+# ========================
+# 网络
+# ========================
+networks:
+  ai_network:
+    driver: bridge
+    name: ai_network
+
+# ========================
+# 持久化卷
+# ========================
+volumes:
+  ai_mysql_data:
+    driver: local
+  backend_storage:
+    driver: local

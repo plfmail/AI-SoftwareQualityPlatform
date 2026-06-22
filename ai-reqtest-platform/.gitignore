@@ -1,0 +1,80 @@
+# Environment files
+.env
+.cunzhi-memory
+.env.local
+.env.*.local
+*.env.*
+!*.env.example
+
+# IDE / Editor
+.vscode/
+.idea/
+.cursor/
+.claude/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+data
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+docker-images
+PandaWiki-skill/
+# Cache directories
+.cache/
+.npm/
+.yarn/
+
+# Build artifacts
+build/
+dist/
+out/
+PandaWiki-skill/
+# Dependencies (handled by subdirectories, but backup)
+node_modules/
+nltk_data/
+
+# 备份
+backups/
+
+# Python cache (handled by Django .gitignore, but backup)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database files (project-wide)
+*.sqlite
+*.sqlite3
+*.db
+
+# Documentation build
+docs/_build/
+docs/.vitepress/cache/
+# Playwright截图目录
+playwright-screenshots/
+LifengTest_Django/chat_history.sqlite-shm
+LifengTest_Django/chat_history.sqlite-wal
+.gemini/settings.json
+LifengTest_Actuator/browsers/
+.github/copilot-instructions.md
+LifengTest_Django/celerybeat-schedule
+AGENTS.md
+LifengTest_IDEA_Plugin/
+LifengTest_VSCode_Extension/
+docx-editor/
+
